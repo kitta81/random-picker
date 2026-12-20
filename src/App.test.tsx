@@ -1,0 +1,65 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import { CANDIDATES_KEY, SCHEMA_VERSION } from './domain/storage';
+
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('タイトルと初期表示が出る', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'ランダム選択ツール' })).toBeInTheDocument();
+    expect(screen.getByLabelText('候補')).toHaveValue('');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件');
+    expect(screen.getByRole('button', { name: '抽選する' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'クリア' })).toBeDisabled();
+    expect(screen.getByText('候補を入力して「抽選する」を押してください')).toBeInTheDocument();
+  });
+
+  it('候補を入力すると件数が更新され、抽選で結果が表示される', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'りんご{enter}みかん{enter}ばなな');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 3 件');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('ばなな');
+  });
+
+  it('空行は候補に数えない', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}{enter}B');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 2 件');
+  });
+
+  it('候補は localStorage に保存され、再表示時に復元される', async () => {
+    const user = userEvent.setup();
+    const first = render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'りんご{enter}みかん');
+    expect(JSON.parse(localStorage.getItem(CANDIDATES_KEY) ?? '{}')).toEqual({
+      version: SCHEMA_VERSION,
+      candidates: ['りんご', 'みかん'],
+    });
+    first.unmount();
+    render(<App />);
+    expect(screen.getByLabelText('候補')).toHaveValue('りんご\nみかん');
+  });
+
+  it('クリアで候補と結果が空になる', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
+    await user.click(screen.getByRole('button', { name: 'クリア' }));
+    expect(screen.getByLabelText('候補')).toHaveValue('');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件');
+    expect(screen.getByText('候補を入力して「抽選する」を押してください')).toBeInTheDocument();
+  });
+});

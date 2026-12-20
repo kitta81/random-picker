@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { candidatesToText, normalizeCandidates, parseCandidates, pickRandom } from './logic';
+
+describe('parseCandidates', () => {
+  it('1行1候補として読み、前後の空白を取り除く', () => {
+    expect(parseCandidates('  りんご \nみかん\t\n ばなな')).toEqual(['りんご', 'みかん', 'ばなな']);
+  });
+
+  it('空行と空白だけの行は候補に含めない', () => {
+    expect(parseCandidates('A\n\n  \nB\n')).toEqual(['A', 'B']);
+  });
+
+  it('CRLFとCRの改行でも区切る', () => {
+    expect(parseCandidates('A\r\nB\rC')).toEqual(['A', 'B', 'C']);
+  });
+
+  it('空テキストは空配列になる', () => {
+    expect(parseCandidates('')).toEqual([]);
+  });
+
+  it('重複行はそのまま残す', () => {
+    expect(parseCandidates('A\nA\nB')).toEqual(['A', 'A', 'B']);
+  });
+});
+
+describe('candidatesToText', () => {
+  it('候補を改行区切りのテキストに戻す', () => {
+    expect(candidatesToText(['りんご', 'みかん'])).toBe('りんご\nみかん');
+    expect(candidatesToText([])).toBe('');
+  });
+});
+
+describe('normalizeCandidates', () => {
+  it('文字列配列を整えて返す', () => {
+    expect(normalizeCandidates([' A ', '', 'B'])).toEqual(['A', 'B']);
+  });
+
+  it('文字列でない要素を落とす', () => {
+    expect(normalizeCandidates(['A', 1, null, 'B'])).toEqual(['A', 'B']);
+  });
+
+  it('配列でない値は空配列になる', () => {
+    expect(normalizeCandidates('A')).toEqual([]);
+    expect(normalizeCandidates(null)).toEqual([]);
+    expect(normalizeCandidates(undefined)).toEqual([]);
+  });
+});
+
+describe('pickRandom', () => {
+  it('候補が空なら null を返す', () => {
+    expect(pickRandom([], () => 0)).toBeNull();
+  });
+
+  it('乱数に応じて候補を選ぶ', () => {
+    const candidates = ['A', 'B', 'C'];
+    expect(pickRandom(candidates, () => 0)).toBe('A');
+    expect(pickRandom(candidates, () => 0.5)).toBe('B');
+    expect(pickRandom(candidates, () => 0.99)).toBe('C');
+  });
+
+  it('乱数が範囲外でも候補の範囲内に収める', () => {
+    const candidates = ['A', 'B'];
+    expect(pickRandom(candidates, () => 1)).toBe('B');
+    expect(pickRandom(candidates, () => -0.5)).toBe('A');
+  });
+
+  it('候補が1つならそれを返す', () => {
+    expect(pickRandom(['A'])).toBe('A');
+  });
+});

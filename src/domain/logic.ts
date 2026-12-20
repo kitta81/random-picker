@@ -1,0 +1,47 @@
+import type { Candidate } from './types';
+
+/**
+ * 入力テキストを候補一覧に変換する。
+ * 1行1候補とし、前後の空白を取り除き、空行は候補に含めない。
+ * 重複行はそのまま残す（重複分だけ当選確率が上がる）。
+ */
+export function parseCandidates(text: string): Candidate[] {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+}
+
+/** 候補一覧を入力欄のテキストに戻す（1行1候補）。 */
+export function candidatesToText(candidates: Candidate[]): string {
+  return candidates.join('\n');
+}
+
+/**
+ * 保存データ等から来た未知の値を候補一覧に正規化する。
+ * 文字列の配列でない場合は空配列、要素は前後空白を除き空文字を落とす。
+ */
+export function normalizeCandidates(value: unknown): Candidate[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter((item) => item !== '');
+}
+
+/**
+ * 候補からランダムに1つ選ぶ。候補が空なら null。
+ * random はテスト用に差し替え可能で、0以上1未満を返す想定。
+ * 範囲外の値が来ても候補の範囲内に収める。
+ */
+export function pickRandom(
+  candidates: Candidate[],
+  random: () => number = Math.random,
+): Candidate | null {
+  if (candidates.length === 0) return null;
+  const index = Math.min(
+    candidates.length - 1,
+    Math.max(0, Math.floor(random() * candidates.length)),
+  );
+  return candidates[index] ?? null;
+}
