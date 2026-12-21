@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { candidatesToText, normalizeCandidates, parseCandidates, pickRandom } from './logic';
+import {
+  addToHistory,
+  candidatesToText,
+  HISTORY_LIMIT,
+  normalizeCandidates,
+  parseCandidates,
+  pickRandom,
+} from './logic';
 
 describe('parseCandidates', () => {
   it('1行1候補として読み、前後の空白を取り除く', () => {
@@ -66,5 +73,21 @@ describe('pickRandom', () => {
 
   it('候補が1つならそれを返す', () => {
     expect(pickRandom(['A'])).toBe('A');
+  });
+});
+
+describe('addToHistory', () => {
+  it('新しい結果を先頭に追加し、元の配列を変更しない', () => {
+    const history = ['A'];
+    expect(addToHistory(history, 'B')).toEqual(['B', 'A']);
+    expect(history).toEqual(['A']);
+  });
+
+  it('直近10件まで保持し、古いものを落とす', () => {
+    const history = Array.from({ length: HISTORY_LIMIT }, (_, i) => `候補${i}`);
+    const next = addToHistory(history, '最新');
+    expect(next).toHaveLength(HISTORY_LIMIT);
+    expect(next[0]).toBe('最新');
+    expect(next).not.toContain(`候補${HISTORY_LIMIT - 1}`);
   });
 });
