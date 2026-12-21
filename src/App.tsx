@@ -81,7 +81,7 @@ export default function App() {
                 </Text>
                 <List type="ordered" size="sm">
                   {history.map((entry, index) => (
-                    <List.Item key={`${index}-${entry}`}>{entry}</List.Item>
+                    <List.Item key={index}>{entry}</List.Item>
                   ))}
                 </List>
               </Stack>

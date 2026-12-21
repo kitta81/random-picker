@@ -59,9 +59,11 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     random.mockReturnValue(0.99);
     await user.click(screen.getByRole('button', { name: '抽選する' }));
-    const history = screen.getByLabelText('抽選履歴');
-    expect(history).toHaveTextContent('B');
-    expect(history.textContent?.indexOf('B')).toBeLessThan(history.textContent?.indexOf('A') ?? 0);
+    expect(screen.getByLabelText('抽選履歴')).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('B');
+    expect(items[1]).toHaveTextContent('A');
   });
 
   it('クリアで候補と結果が空になる', async () => {
