@@ -1,7 +1,9 @@
 import {
   Button,
+  Card,
   Container,
   Group,
+  List,
   MantineProvider,
   Stack,
   Text,
@@ -10,12 +12,13 @@ import {
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 import { ResultCard } from './components/ResultCard';
-import { candidatesToText, parseCandidates, pickRandom } from './domain/logic';
+import { addToHistory, candidatesToText, parseCandidates, pickRandom } from './domain/logic';
 import { loadCandidates, saveCandidates } from './domain/storage';
 
 export default function App() {
   const [text, setText] = useState(() => candidatesToText(loadCandidates()));
   const [result, setResult] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
 
   const candidates = useMemo(() => parseCandidates(text), [text]);
 
@@ -24,12 +27,15 @@ export default function App() {
   }, [candidates]);
 
   function handlePick() {
-    setResult(pickRandom(candidates));
+    const picked = pickRandom(candidates);
+    setResult(picked);
+    setHistory((prev) => addToHistory(prev, picked));
   }
 
   function handleClear() {
     setText('');
     setResult(null);
+    setHistory([]);
   }
 
   return (
@@ -66,6 +72,21 @@ export default function App() {
           </Group>
 
           <ResultCard result={result} />
+
+          {history.length > 0 && (
+            <Card withBorder padding="lg" aria-label="抽選履歴">
+              <Stack gap="xs">
+                <Text c="dimmed" size="sm">
+                  抽選履歴（新しい順・直近{history.length}件）
+                </Text>
+                <List type="ordered" size="sm">
+                  {history.map((entry, index) => (
+                    <List.Item key={`${index}-${entry}`}>{entry}</List.Item>
+                  ))}
+                </List>
+              </Stack>
+            </Card>
+          )}
         </Stack>
       </Container>
     </MantineProvider>

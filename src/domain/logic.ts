@@ -45,3 +45,15 @@ export function pickRandom(
   );
   return candidates[index] ?? null;
 }
+
+/** 抽選履歴の保持件数（直近この件数まで）。 */
+export const HISTORY_LIMIT = 10;
+
+/**
+ * 抽選結果を履歴の先頭に追加し、直近 HISTORY_LIMIT 件までに切り詰める。
+ * 元の配列は変更しない。履歴は保存しない（画面表示のみ）。
+ */
+export function addToHistory(history: Candidate[], result: Candidate | null): Candidate[] {
+  if (result === null) return history;
+  return [result, ...history].slice(0, HISTORY_LIMIT);
+}

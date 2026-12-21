@@ -83,6 +83,11 @@ describe('addToHistory', () => {
     expect(history).toEqual(['A']);
   });
 
+  it('結果が null のときは履歴を変えない', () => {
+    const history = ['A'];
+    expect(addToHistory(history, null)).toBe(history);
+  });
+
   it('直近10件まで保持し、古いものを落とす', () => {
     const history = Array.from({ length: HISTORY_LIMIT }, (_, i) => `候補${i}`);
     const next = addToHistory(history, '最新');

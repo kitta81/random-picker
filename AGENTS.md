@@ -31,7 +31,7 @@
 
 - ランダム選択ツール。候補を1行に1つずつ入力し、ランダムに1つ選んで結果を表示する。公開先は GitHub Pages（https://kitta81.github.io/random-picker/）
 - UIライブラリは Mantine。独自CSSは持たない方針
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは候補一覧のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 1`）。抽選結果は保存しない
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは候補一覧のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 1`）。抽選結果と抽選履歴（直近10件、画面表示のみ）は保存しない
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please（既定の `GITHUB_TOKEN` 方式、PEM・シークレットなし）、デプロイは GitHub Actions から gh-pages ブランチへ自動
 
