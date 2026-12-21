@@ -50,6 +50,22 @@ describe('App', () => {
     expect(screen.getByLabelText('候補')).toHaveValue('りんご\nみかん');
   });
 
+  it('抽選するたびに履歴へ新しい順に追加される', async () => {
+    const user = userEvent.setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    expect(screen.queryByLabelText('抽選履歴')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選履歴')).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('B');
+    expect(items[1]).toHaveTextContent('A');
+  });
+
   it('クリアで候補と結果が空になる', async () => {
     const user = userEvent.setup();
     vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -61,5 +77,6 @@ describe('App', () => {
     expect(screen.getByLabelText('候補')).toHaveValue('');
     expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件');
     expect(screen.getByText('候補を入力して「抽選する」を押してください')).toBeInTheDocument();
+    expect(screen.queryByLabelText('抽選履歴')).not.toBeInTheDocument();
   });
 });
