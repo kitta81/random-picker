@@ -7,6 +7,7 @@ import {
   normalizeCandidates,
   parseCandidates,
   pickRandom,
+  pickRandomExcluding,
 } from './logic';
 
 describe('parseCandidates', () => {
@@ -112,5 +113,25 @@ describe('dedupeCandidates', () => {
     const candidates = ['A', 'A'];
     dedupeCandidates(candidates);
     expect(candidates).toEqual(['A', 'A']);
+  });
+});
+
+describe('pickRandomExcluding', () => {
+  it('除外した候補以外から選ぶ', () => {
+    expect(pickRandomExcluding(['A', 'B', 'C'], 'A', () => 0)).toBe('B');
+    expect(pickRandomExcluding(['A', 'B', 'C'], 'C', () => 0.99)).toBe('B');
+  });
+
+  it('同名の重複行も全て除外する', () => {
+    expect(pickRandomExcluding(['A', 'A', 'B'], 'A', () => 0)).toBe('B');
+  });
+
+  it('除外後に候補が残らなければ null を返す', () => {
+    expect(pickRandomExcluding(['A', 'A'], 'A', () => 0)).toBeNull();
+    expect(pickRandomExcluding([], 'A', () => 0)).toBeNull();
+  });
+
+  it('除外対象が候補にない場合は通常の抽選になる', () => {
+    expect(pickRandomExcluding(['A', 'B'], 'Z', () => 0)).toBe('A');
   });
 });
