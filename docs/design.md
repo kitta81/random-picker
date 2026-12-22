@@ -13,7 +13,7 @@
 
 - `src/main.tsx` / `src/App.tsx`: エントリポイントと画面全体
 - `src/domain/types.ts`: 型定義（候補1件の型）
-- `src/domain/logic.ts`: 純粋関数（候補の解析 `parseCandidates`、正規化 `normalizeCandidates`、抽選 `pickRandom`、履歴追加 `addToHistory` と保持件数 `HISTORY_LIMIT = 10`）。抽選の乱数は差し替え可能にしてテストする。抽選履歴は `App` の state で新しい順に持ち、保存しない
+- `src/domain/logic.ts`: 純粋関数（候補の解析 `parseCandidates`、重複除去 `dedupeCandidates`（初出順を保つ）、正規化 `normalizeCandidates`、抽選 `pickRandom`、履歴追加 `addToHistory` と保持件数 `HISTORY_LIMIT = 10`）。抽選の乱数は差し替え可能にしてテストする。抽選履歴は `App` の state で新しい順に持ち、保存しない
 - `src/domain/storage.ts`: localStorage への候補の保存・読み込み
 - `src/components/ResultCard.tsx`: 抽選結果の表示部品
 - テストは対象モジュールの隣に同居させる

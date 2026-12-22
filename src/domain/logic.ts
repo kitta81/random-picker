@@ -12,6 +12,11 @@ export function parseCandidates(text: string): Candidate[] {
     .filter((line) => line !== '');
 }
 
+/** 重複を取り除いた候補一覧を返す。初出の順序を保ち、元の配列は変更しない。 */
+export function dedupeCandidates(candidates: Candidate[]): Candidate[] {
+  return [...new Set(candidates)];
+}
+
 /** 候補一覧を入力欄のテキストに戻す（1行1候補）。 */
 export function candidatesToText(candidates: Candidate[]): string {
   return candidates.join('\n');

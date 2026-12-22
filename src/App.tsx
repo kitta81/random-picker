@@ -12,7 +12,13 @@ import {
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 import { ResultCard } from './components/ResultCard';
-import { addToHistory, candidatesToText, parseCandidates, pickRandom } from './domain/logic';
+import {
+  addToHistory,
+  candidatesToText,
+  dedupeCandidates,
+  parseCandidates,
+  pickRandom,
+} from './domain/logic';
 import { loadCandidates, saveCandidates } from './domain/storage';
 
 export default function App() {
@@ -21,6 +27,8 @@ export default function App() {
   const [history, setHistory] = useState<string[]>([]);
 
   const candidates = useMemo(() => parseCandidates(text), [text]);
+  const deduped = useMemo(() => dedupeCandidates(candidates), [candidates]);
+  const hasDuplicates = deduped.length < candidates.length;
 
   useEffect(() => {
     saveCandidates(candidates);
@@ -30,6 +38,10 @@ export default function App() {
     const picked = pickRandom(candidates);
     setResult(picked);
     setHistory((prev) => addToHistory(prev, picked));
+  }
+
+  function handleDedupe() {
+    setText(candidatesToText(deduped));
   }
 
   function handleClear() {
@@ -65,6 +77,9 @@ export default function App() {
           <Group grow>
             <Button onClick={handlePick} disabled={candidates.length === 0}>
               抽選する
+            </Button>
+            <Button variant="default" onClick={handleDedupe} disabled={!hasDuplicates}>
+              重複を除去
             </Button>
             <Button variant="default" onClick={handleClear} disabled={text === ''}>
               クリア
