@@ -95,4 +95,34 @@ describe('App', () => {
     // 重複がなくなったら無効化される
     expect(screen.getByRole('button', { name: '重複を除去' })).toBeDisabled();
   });
+  it('当選候補を除いて再抽選すると、別の候補が結果と履歴に入り、候補一覧は変わらない', async () => {
+    const user = userEvent.setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}A{enter}B');
+    expect(screen.queryByRole('button', { name: '当選候補を除いて再抽選' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '当選候補を除いて再抽選' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('B');
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('B');
+    expect(items[1]).toHaveTextContent('A');
+    // 候補一覧と保存データは変わらない
+    expect(screen.getByLabelText('候補')).toHaveValue('A\nA\nB');
+    expect(JSON.parse(localStorage.getItem(CANDIDATES_KEY) ?? '{}')).toEqual({
+      version: SCHEMA_VERSION,
+      candidates: ['A', 'A', 'B'],
+    });
+  });
+
+  it('当選候補しかないときは除いて再抽選が無効化される', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}A');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByRole('button', { name: '当選候補を除いて再抽選' })).toBeDisabled();
+  });
 });
