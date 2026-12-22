@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.3.0...random-picker-v0.4.0) (2026-12-22)
+
+
+### 新機能
+
+* 候補の重複除去ボタンを追加する ([#8](https://github.com/kitta81/random-picker/issues/8)) ([9649947](https://github.com/kitta81/random-picker/commit/96499470f4c0190133aab1448448ce772a9dd924))
+* 当選候補を除いて再抽選できるようにする ([#11](https://github.com/kitta81/random-picker/issues/11)) ([1aaa270](https://github.com/kitta81/random-picker/commit/1aaa2703bb74dd137433bd7479572a0eca40887b))
+
 ## [0.3.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.2.0...random-picker-v0.3.0) (2026-12-21)
 
 
