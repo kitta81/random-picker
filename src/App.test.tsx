@@ -17,6 +17,7 @@ describe('App', () => {
     expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件');
     expect(screen.getByRole('button', { name: '抽選する' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'クリア' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '重複を除去' })).toBeDisabled();
     expect(screen.getByText('候補を入力して「抽選する」を押してください')).toBeInTheDocument();
   });
 
@@ -78,5 +79,20 @@ describe('App', () => {
     expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件');
     expect(screen.getByText('候補を入力して「抽選する」を押してください')).toBeInTheDocument();
     expect(screen.queryByLabelText('抽選履歴')).not.toBeInTheDocument();
+  });
+  it('重複を除去すると初出順を保って重複だけが消え、件数と保存が更新される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B{enter}A{enter}C{enter}B');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 5 件');
+    await user.click(screen.getByRole('button', { name: '重複を除去' }));
+    expect(screen.getByLabelText('候補')).toHaveValue('A\nB\nC');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 3 件');
+    expect(JSON.parse(localStorage.getItem(CANDIDATES_KEY) ?? '{}')).toEqual({
+      version: SCHEMA_VERSION,
+      candidates: ['A', 'B', 'C'],
+    });
+    // 重複がなくなったら無効化される
+    expect(screen.getByRole('button', { name: '重複を除去' })).toBeDisabled();
   });
 });

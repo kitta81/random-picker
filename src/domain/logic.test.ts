@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
   candidatesToText,
+  dedupeCandidates,
   HISTORY_LIMIT,
   normalizeCandidates,
   parseCandidates,
@@ -94,5 +95,22 @@ describe('addToHistory', () => {
     expect(next).toHaveLength(HISTORY_LIMIT);
     expect(next[0]).toBe('最新');
     expect(next).not.toContain(`候補${HISTORY_LIMIT - 1}`);
+  });
+});
+
+describe('dedupeCandidates', () => {
+  it('重複を取り除き、初出の順序を保つ', () => {
+    expect(dedupeCandidates(['A', 'B', 'A', 'C', 'B'])).toEqual(['A', 'B', 'C']);
+  });
+
+  it('重複がなければそのまま返す', () => {
+    expect(dedupeCandidates(['A', 'B'])).toEqual(['A', 'B']);
+    expect(dedupeCandidates([])).toEqual([]);
+  });
+
+  it('元の配列を変更しない', () => {
+    const candidates = ['A', 'A'];
+    dedupeCandidates(candidates);
+    expect(candidates).toEqual(['A', 'A']);
   });
 });
