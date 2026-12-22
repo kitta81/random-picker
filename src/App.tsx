@@ -18,6 +18,7 @@ import {
   dedupeCandidates,
   parseCandidates,
   pickRandom,
+  pickRandomExcluding,
 } from './domain/logic';
 import { loadCandidates, saveCandidates } from './domain/storage';
 
@@ -36,6 +37,15 @@ export default function App() {
 
   function handlePick() {
     const picked = pickRandom(candidates);
+    setResult(picked);
+    setHistory((prev) => addToHistory(prev, picked));
+  }
+
+  const canPickExcluding = result !== null && candidates.some((candidate) => candidate !== result);
+
+  function handlePickExcluding() {
+    if (result === null) return;
+    const picked = pickRandomExcluding(candidates, result);
     setResult(picked);
     setHistory((prev) => addToHistory(prev, picked));
   }
@@ -87,6 +97,12 @@ export default function App() {
           </Group>
 
           <ResultCard result={result} />
+
+          {result !== null && (
+            <Button variant="light" onClick={handlePickExcluding} disabled={!canPickExcluding}>
+              当選候補を除いて再抽選
+            </Button>
+          )}
 
           {history.length > 0 && (
             <Card withBorder padding="lg" aria-label="抽選履歴">

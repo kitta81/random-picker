@@ -51,6 +51,21 @@ export function pickRandom(
   return candidates[index] ?? null;
 }
 
+/**
+ * 指定した候補（同名の重複行も含めて全て）を除いてランダムに1つ選ぶ。
+ * 除外後に候補が残らなければ null。候補一覧自体は変更しない。
+ */
+export function pickRandomExcluding(
+  candidates: Candidate[],
+  excluded: Candidate,
+  random: () => number = Math.random,
+): Candidate | null {
+  return pickRandom(
+    candidates.filter((candidate) => candidate !== excluded),
+    random,
+  );
+}
+
 /** 抽選履歴の保持件数（直近この件数まで）。 */
 export const HISTORY_LIMIT = 10;
 
