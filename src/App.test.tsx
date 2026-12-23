@@ -8,6 +8,8 @@ describe('App', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
+    // コピー用テストで差し替えた navigator.clipboard をテスト間で持ち越さない
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
   });
 
   it('タイトルと初期表示が出る', () => {
