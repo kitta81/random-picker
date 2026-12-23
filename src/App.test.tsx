@@ -8,6 +8,8 @@ describe('App', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
+    // コピー用テストで差し替えた navigator.clipboard をテスト間で持ち越さない
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
   });
 
   it('タイトルと初期表示が出る', () => {
@@ -124,5 +126,50 @@ describe('App', () => {
     await user.type(screen.getByLabelText('候補'), 'A{enter}A');
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getByRole('button', { name: '当選候補を除いて再抽選' })).toBeDisabled();
+  });
+
+  it('抽選結果をコピーでき、結果が変わると表示が戻る', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    // 未抽選ではコピーボタンが出ない
+    expect(screen.queryByRole('button', { name: '結果をコピー' })).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(writeText).toHaveBeenCalledWith('A');
+    expect(screen.getByRole('button', { name: 'コピーしました' })).toBeInTheDocument();
+    // 再抽選で結果が変わると表示が戻る
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('B');
+    expect(screen.getByRole('button', { name: '結果をコピー' })).toBeInTheDocument();
+  });
+
+  it('コピーに失敗しても結果は変わらず、ボタン表示も変わらない', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(screen.getByRole('button', { name: '結果をコピー' })).toBeInTheDocument();
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
+  });
+
+  it('クリップボードが使えない環境でも落ちず、ボタン表示は変わらない', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(screen.getByRole('button', { name: '結果をコピー' })).toBeInTheDocument();
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
   });
 });
