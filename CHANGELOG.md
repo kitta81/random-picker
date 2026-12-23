@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.4.0...random-picker-v0.5.0) (2026-12-23)
+
+
+### 新機能
+
+* 抽選履歴のクリアボタンを追加する ([#16](https://github.com/kitta81/random-picker/issues/16)) ([c249ab9](https://github.com/kitta81/random-picker/commit/c249ab922d3e35c797edd9009792f26f314a4967))
+* 抽選結果のコピーボタンを追加する ([#13](https://github.com/kitta81/random-picker/issues/13)) ([51140ea](https://github.com/kitta81/random-picker/commit/51140eac47f404ce8d1c0981e8b732fb7cfa47f9))
+
 ## [0.4.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.3.0...random-picker-v0.4.0) (2026-12-22)
 
 
