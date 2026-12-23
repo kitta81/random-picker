@@ -115,7 +115,7 @@ export default function App() {
                   <Text c="dimmed" size="sm">
                     抽選履歴（新しい順・直近{history.length}件）
                   </Text>
-                  <Button variant="light" size="sm" onClick={handleClearHistory}>
+                  <Button variant="light" size="sm" onClick={handleClearHistory} aria-label="抽選履歴をクリア">
                     履歴をクリア
                   </Button>
                 </Group>

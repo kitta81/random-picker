@@ -179,13 +179,13 @@ describe('App', () => {
     render(<App />);
     await user.type(screen.getByLabelText('候補'), 'A{enter}B');
     // 履歴がないときはボタンが出ない
-    expect(screen.queryByRole('button', { name: '履歴をクリア' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '抽選履歴をクリア' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     random.mockReturnValue(0.99);
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
 
-    await user.click(screen.getByRole('button', { name: '履歴をクリア' }));
+    await user.click(screen.getByRole('button', { name: '抽選履歴をクリア' }));
     expect(screen.queryByLabelText('抽選履歴')).not.toBeInTheDocument();
     // 候補と結果と保存データは変わらない
     expect(screen.getByLabelText('候補')).toHaveValue('A\nB');
