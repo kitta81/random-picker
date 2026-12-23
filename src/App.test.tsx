@@ -172,4 +172,34 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: '結果をコピー' })).toBeInTheDocument();
     expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
   });
+
+  it('履歴をクリアすると履歴だけが消え、候補と結果は残る', async () => {
+    const user = userEvent.setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    // 履歴がないときはボタンが出ない
+    expect(screen.queryByRole('button', { name: '履歴をクリア' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: '履歴をクリア' }));
+    expect(screen.queryByLabelText('抽選履歴')).not.toBeInTheDocument();
+    // 候補と結果と保存データは変わらない
+    expect(screen.getByLabelText('候補')).toHaveValue('A\nB');
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('B');
+    expect(JSON.parse(localStorage.getItem(CANDIDATES_KEY) ?? '{}')).toEqual({
+      version: SCHEMA_VERSION,
+      candidates: ['A', 'B'],
+    });
+
+    // クリア後の抽選で履歴が1件から再開する
+    random.mockReturnValue(0);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('A');
+  });
 });
