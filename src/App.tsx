@@ -54,6 +54,10 @@ export default function App() {
     setText(candidatesToText(deduped));
   }
 
+  function handleClearHistory() {
+    setHistory([]);
+  }
+
   function handleClear() {
     setText('');
     setResult(null);
@@ -107,9 +111,14 @@ export default function App() {
           {history.length > 0 && (
             <Card withBorder padding="lg" aria-label="抽選履歴">
               <Stack gap="xs">
-                <Text c="dimmed" size="sm">
-                  抽選履歴（新しい順・直近{history.length}件）
-                </Text>
+                <Group justify="space-between" align="center">
+                  <Text c="dimmed" size="sm">
+                    抽選履歴（新しい順・直近{history.length}件）
+                  </Text>
+                  <Button variant="light" size="sm" onClick={handleClearHistory} aria-label="抽選履歴をクリア">
+                    履歴をクリア
+                  </Button>
+                </Group>
                 <List type="ordered" size="sm">
                   {history.map((entry, index) => (
                     <List.Item key={index}>{entry}</List.Item>
