@@ -95,3 +95,22 @@ export function shuffleCandidates(
   }
   return shuffled;
 }
+
+/**
+ * CSVの1セル分に整形する。カンマ・ダブルクォート・改行を含む値は
+ * ダブルクォートで囲み、値中のダブルクォートは二重化する（RFC 4180）。
+ */
+function escapeCsvCell(value: string): string {
+  if (!/[",\r\n]/.test(value)) return value;
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+/**
+ * 抽選履歴（新しい順）をCSV形式のテキストにする。
+ * ヘッダーは「順位,結果」で、順位は新しい順に1から振る。
+ * 履歴が空ならヘッダーだけを返す。
+ */
+export function formatHistoryAsCsv(history: Candidate[]): string {
+  const rows = history.map((entry, index) => [String(index + 1), entry]);
+  return [['順位', '結果'], ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+}
