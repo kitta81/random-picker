@@ -220,4 +220,51 @@ describe('App', () => {
       candidates: ['B', 'C', 'A'],
     });
   });
+  it('抽選履歴をCSVコピーでき、履歴が変わると表示が戻る', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    expect(screen.queryByRole('button', { name: '履歴をCSVコピー' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    const copyButton = screen.getByRole('button', { name: '履歴をCSVコピー' });
+    expect(copyButton).toHaveAttribute('aria-live', 'polite');
+    await user.click(copyButton);
+    expect(writeText).toHaveBeenCalledWith('順位,結果\n1,B\n2,A');
+    expect(await screen.findByRole('button', { name: 'CSVをコピーしました' })).toBeInTheDocument();
+    // 再抽選で履歴が変わると表示が戻る
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByRole('button', { name: '履歴をCSVコピー' })).toBeInTheDocument();
+  });
+
+  it('抽選履歴のCSVコピーに失敗したら失敗を表示する', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    await user.click(screen.getByRole('button', { name: '履歴をCSVコピー' }));
+    expect(
+      await screen.findByRole('button', { name: 'CSVをコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
+
+  it('クリップボードが使えない環境ではCSVコピーも失敗を表示する', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    await user.click(screen.getByRole('button', { name: '履歴をCSVコピー' }));
+    expect(
+      await screen.findByRole('button', { name: 'CSVをコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
 });

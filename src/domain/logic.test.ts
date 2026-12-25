@@ -3,6 +3,7 @@ import {
   addToHistory,
   candidatesToText,
   dedupeCandidates,
+  formatHistoryAsCsv,
   HISTORY_LIMIT,
   normalizeCandidates,
   parseCandidates,
@@ -158,5 +159,19 @@ describe('shuffleCandidates', () => {
 
   it('乱数が範囲外でも候補の範囲内に収める', () => {
     expect([...shuffleCandidates(['A', 'B', 'C'], () => 1)].sort()).toEqual(['A', 'B', 'C']);
+  });
+});
+
+describe('formatHistoryAsCsv', () => {
+  it('ヘッダー行と履歴全件を新しい順に順位付きでCSVにする', () => {
+    expect(formatHistoryAsCsv(['B', 'A'])).toBe(['順位,結果', '1,B', '2,A'].join('\n'));
+  });
+
+  it('カンマ・ダブルクォート・改行を含む値はクォートして二重化する', () => {
+    expect(formatHistoryAsCsv(['a,b"c\nd'])).toBe('順位,結果\n1,"a,b""c\nd"');
+  });
+
+  it('履歴が空ならヘッダーだけを返す', () => {
+    expect(formatHistoryAsCsv([])).toBe('順位,結果');
   });
 });
