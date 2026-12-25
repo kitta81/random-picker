@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.5.0...random-picker-v0.6.0) (2026-12-25)
+
+
+### 新機能
+
+* 候補のシャッフル表示ボタンを追加する ([#18](https://github.com/kitta81/random-picker/issues/18)) ([7b3df22](https://github.com/kitta81/random-picker/commit/7b3df227f09daa52735a0526a4a1dab962487ee8))
+* 抽選履歴のCSVコピーボタンを追加する ([#21](https://github.com/kitta81/random-picker/issues/21)) ([594030f](https://github.com/kitta81/random-picker/commit/594030f94dfbb4e01538b77d648ca736dded91d6))
+
 ## [0.5.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.4.0...random-picker-v0.5.0) (2026-12-23)
 
 
