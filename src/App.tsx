@@ -11,6 +11,7 @@ import {
   Title,
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
+import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { ResultCard } from './components/ResultCard';
 import {
   addToHistory,
@@ -123,9 +124,12 @@ export default function App() {
                   <Text c="dimmed" size="sm">
                     抽選履歴（新しい順・直近{history.length}件）
                   </Text>
-                  <Button variant="light" size="sm" onClick={handleClearHistory} aria-label="抽選履歴をクリア">
-                    履歴をクリア
-                  </Button>
+                  <Group gap="xs">
+                    <HistoryCsvCopyButton history={history} />
+                    <Button variant="light" size="sm" onClick={handleClearHistory} aria-label="抽選履歴をクリア">
+                      履歴をクリア
+                    </Button>
+                  </Group>
                 </Group>
                 <List type="ordered" size="sm">
                   {history.map((entry, index) => (
