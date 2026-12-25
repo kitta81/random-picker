@@ -19,6 +19,7 @@ import {
   parseCandidates,
   pickRandom,
   pickRandomExcluding,
+  shuffleCandidates,
 } from './domain/logic';
 import { loadCandidates, saveCandidates } from './domain/storage';
 
@@ -48,6 +49,10 @@ export default function App() {
     const picked = pickRandomExcluding(candidates, result);
     setResult(picked);
     setHistory((prev) => addToHistory(prev, picked));
+  }
+
+  function handleShuffle() {
+    setText(candidatesToText(shuffleCandidates(candidates)));
   }
 
   function handleDedupe() {
@@ -91,6 +96,9 @@ export default function App() {
           <Group grow>
             <Button onClick={handlePick} disabled={candidates.length === 0}>
               抽選する
+            </Button>
+            <Button variant="default" onClick={handleShuffle} disabled={candidates.length < 2}>
+              候補をシャッフル
             </Button>
             <Button variant="default" onClick={handleDedupe} disabled={!hasDuplicates}>
               重複を除去
