@@ -77,3 +77,21 @@ export function addToHistory(history: Candidate[], result: Candidate | null): Ca
   if (result === null) return history;
   return [result, ...history].slice(0, HISTORY_LIMIT);
 }
+
+/**
+ * 候補の並び順をランダムに入れ替えた新しい配列を返す（Fisher-Yates）。
+ * 重複行も含め候補の集合は変えず、元の配列も変更しない。
+ * random はテスト用に差し替え可能で、0以上1未満を返す想定。
+ * 範囲外の値が来ても候補の範囲内に収める。
+ */
+export function shuffleCandidates(
+  candidates: Candidate[],
+  random: () => number = Math.random,
+): Candidate[] {
+  const shuffled = [...candidates];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.max(0, Math.floor(random() * (i + 1))));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
