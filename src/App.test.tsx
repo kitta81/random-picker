@@ -202,4 +202,22 @@ describe('App', () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent('A');
   });
+  it('候補をシャッフルすると並びが入れ替わり、集合と件数は変わらない', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    const shuffle = screen.getByRole('button', { name: '候補をシャッフル' });
+    expect(shuffle).toBeDisabled();
+    await user.type(screen.getByLabelText('候補'), 'A');
+    expect(shuffle).toBeDisabled();
+    await user.type(screen.getByLabelText('候補'), '{enter}B{enter}C');
+    expect(shuffle).toBeEnabled();
+    await user.click(shuffle);
+    expect(screen.getByLabelText('候補')).toHaveValue('B\nC\nA');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 3 件');
+    expect(JSON.parse(localStorage.getItem(CANDIDATES_KEY) ?? '{}')).toEqual({
+      version: SCHEMA_VERSION,
+      candidates: ['B', 'C', 'A'],
+    });
+  });
 });

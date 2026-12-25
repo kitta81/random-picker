@@ -8,6 +8,7 @@ import {
   parseCandidates,
   pickRandom,
   pickRandomExcluding,
+  shuffleCandidates,
 } from './logic';
 
 describe('parseCandidates', () => {
@@ -133,5 +134,29 @@ describe('pickRandomExcluding', () => {
 
   it('除外対象が候補にない場合は通常の抽選になる', () => {
     expect(pickRandomExcluding(['A', 'B'], 'Z', () => 0)).toBe('A');
+  });
+});
+
+describe('shuffleCandidates', () => {
+  it('乱数に応じて候補の並びを入れ替え、集合は変えない', () => {
+    expect(shuffleCandidates(['A', 'B', 'C'], () => 0)).toEqual(['B', 'C', 'A']);
+    expect([...shuffleCandidates(['A', 'B', 'C', 'A'], () => 0.5)].sort()).toEqual([
+      'A',
+      'A',
+      'B',
+      'C',
+    ]);
+  });
+
+  it('元の配列を変更せず、空・1件はそのまま返す', () => {
+    const original = ['A', 'B', 'C'];
+    shuffleCandidates(original, () => 0);
+    expect(original).toEqual(['A', 'B', 'C']);
+    expect(shuffleCandidates([], () => 0)).toEqual([]);
+    expect(shuffleCandidates(['A'], () => 0)).toEqual(['A']);
+  });
+
+  it('乱数が範囲外でも候補の範囲内に収める', () => {
+    expect([...shuffleCandidates(['A', 'B', 'C'], () => 1)].sort()).toEqual(['A', 'B', 'C']);
   });
 });
