@@ -25,8 +25,15 @@ export function HistoryCsvCopyButton({ history }: Props) {
     }
   };
 
+  const ariaLabel =
+    copied === null
+      ? '抽選履歴をCSVコピー'
+      : copied
+        ? '抽選履歴をCSVコピーしました'
+        : '抽選履歴をCSVコピーできませんでした';
+
   return (
-    <Button variant="light" size="sm" onClick={handleCopy} aria-live="polite">
+    <Button variant="light" size="sm" onClick={handleCopy} aria-live="polite" aria-label={ariaLabel}>
       {copied === null
         ? '履歴をCSVコピー'
         : copied
