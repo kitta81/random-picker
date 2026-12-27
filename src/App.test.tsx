@@ -102,7 +102,9 @@ describe('App', () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<App />);
     await user.type(screen.getByLabelText('候補'), 'A{enter}A{enter}B');
-    expect(screen.queryByRole('button', { name: '当選候補を除いて再抽選' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '当選候補を除いて再抽選' }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
     random.mockReturnValue(0.99);
@@ -235,7 +237,9 @@ describe('App', () => {
     expect(copyButton).toHaveAttribute('aria-live', 'polite');
     await user.click(copyButton);
     expect(writeText).toHaveBeenCalledWith('順位,結果\n1,B\n2,A');
-    expect(await screen.findByRole('button', { name: '抽選履歴をCSVコピーしました' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: '抽選履歴をCSVコピーしました' }),
+    ).toBeInTheDocument();
     // 再抽選で履歴が変わると表示が戻る
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getByRole('button', { name: '抽選履歴をCSVコピー' })).toBeInTheDocument();
@@ -266,5 +270,27 @@ describe('App', () => {
     expect(
       await screen.findByRole('button', { name: '抽選履歴をCSVコピーできませんでした' }),
     ).toBeInTheDocument();
+  });
+
+  it('抽選結果の履歴内出現回数が表示され、再抽選と履歴クリアで更新される', async () => {
+    const user = userEvent.setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    // 未抽選では表示しない
+    expect(screen.queryByText(/履歴内出現回数:/)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByText('履歴内出現回数: 1回')).toBeInTheDocument();
+    // 同じ結果が再び出ると増える
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByText('履歴内出現回数: 2回')).toBeInTheDocument();
+    // 別の結果が出ると、その結果の回数になる
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('B');
+    expect(screen.getByText('履歴内出現回数: 1回')).toBeInTheDocument();
+    // 履歴をクリアすると0回になる
+    await user.click(screen.getByRole('button', { name: '抽選履歴をクリア' }));
+    expect(screen.getByText('履歴内出現回数: 0回')).toBeInTheDocument();
   });
 });
