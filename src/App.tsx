@@ -16,6 +16,7 @@ import { ResultCard } from './components/ResultCard';
 import {
   addToHistory,
   candidatesToText,
+  countInHistory,
   dedupeCandidates,
   parseCandidates,
   pickRandom,
@@ -109,7 +110,10 @@ export default function App() {
             </Button>
           </Group>
 
-          <ResultCard result={result} />
+          <ResultCard
+            result={result}
+            historyCount={result === null ? 0 : countInHistory(history, result)}
+          />
 
           {result !== null && (
             <Button variant="light" onClick={handlePickExcluding} disabled={!canPickExcluding}>
@@ -126,7 +130,12 @@ export default function App() {
                   </Text>
                   <Group gap="xs">
                     <HistoryCsvCopyButton history={history} />
-                    <Button variant="light" size="sm" onClick={handleClearHistory} aria-label="抽選履歴をクリア">
+                    <Button
+                      variant="light"
+                      size="sm"
+                      onClick={handleClearHistory}
+                      aria-label="抽選履歴をクリア"
+                    >
                       履歴をクリア
                     </Button>
                   </Group>

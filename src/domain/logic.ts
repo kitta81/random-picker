@@ -79,6 +79,14 @@ export function addToHistory(history: Candidate[], result: Candidate | null): Ca
 }
 
 /**
+ * 抽選履歴の中で、対象と同名の結果が何件あるかを数える。
+ * 履歴に含まれなければ0を返す。元の配列は変更しない。
+ */
+export function countInHistory(history: Candidate[], target: Candidate): number {
+  return history.filter((entry) => entry === target).length;
+}
+
+/**
  * 候補の並び順をランダムに入れ替えた新しい配列を返す（Fisher-Yates）。
  * 重複行も含め候補の集合は変えず、元の配列も変更しない。
  * random はテスト用に差し替え可能で、0以上1未満を返す想定。

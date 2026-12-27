@@ -102,7 +102,9 @@ describe('App', () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<App />);
     await user.type(screen.getByLabelText('候補'), 'A{enter}A{enter}B');
-    expect(screen.queryByRole('button', { name: '当選候補を除いて再抽選' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '当選候補を除いて再抽選' }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getByLabelText('抽選結果')).toHaveTextContent('A');
     random.mockReturnValue(0.99);
@@ -235,7 +237,9 @@ describe('App', () => {
     expect(copyButton).toHaveAttribute('aria-live', 'polite');
     await user.click(copyButton);
     expect(writeText).toHaveBeenCalledWith('順位,結果\n1,B\n2,A');
-    expect(await screen.findByRole('button', { name: '抽選履歴をCSVコピーしました' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: '抽選履歴をCSVコピーしました' }),
+    ).toBeInTheDocument();
     // 再抽選で履歴が変わると表示が戻る
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getByRole('button', { name: '抽選履歴をCSVコピー' })).toBeInTheDocument();
