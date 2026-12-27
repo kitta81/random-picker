@@ -277,20 +277,20 @@ describe('App', () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<App />);
     // 未抽選では表示しない
-    expect(screen.queryByLabelText('履歴内出現回数')).not.toBeInTheDocument();
+    expect(screen.queryByText(/履歴内出現回数:/)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('候補'), 'A{enter}B');
     await user.click(screen.getByRole('button', { name: '抽選する' }));
-    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 1回');
+    expect(screen.getByText('履歴内出現回数: 1回')).toBeInTheDocument();
     // 同じ結果が再び出ると増える
     await user.click(screen.getByRole('button', { name: '抽選する' }));
-    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 2回');
+    expect(screen.getByText('履歴内出現回数: 2回')).toBeInTheDocument();
     // 別の結果が出ると、その結果の回数になる
     random.mockReturnValue(0.99);
     await user.click(screen.getByRole('button', { name: '抽選する' }));
     expect(screen.getByLabelText('抽選結果')).toHaveTextContent('B');
-    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 1回');
+    expect(screen.getByText('履歴内出現回数: 1回')).toBeInTheDocument();
     // 履歴をクリアすると0回になる
     await user.click(screen.getByRole('button', { name: '抽選履歴をクリア' }));
-    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 0回');
+    expect(screen.getByText('履歴内出現回数: 0回')).toBeInTheDocument();
   });
 });

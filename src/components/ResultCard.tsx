@@ -39,7 +39,7 @@ export function ResultCard({ result, historyCount }: ResultCardProps) {
             <Text size="xl" fw={700} aria-live="polite">
               {result}
             </Text>
-            <Text c="dimmed" size="sm" aria-label="履歴内出現回数">
+            <Text c="dimmed" size="sm">
               履歴内出現回数: {historyCount}回
             </Text>
             <Button variant="light" size="sm" onClick={handleCopy}>
