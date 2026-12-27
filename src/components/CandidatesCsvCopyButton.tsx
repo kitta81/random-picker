@@ -9,19 +9,19 @@ interface Props {
 
 /** 候補一覧（入力順）をCSV形式でコピーするボタン。候補0件では無効化する。 */
 export function CandidatesCsvCopyButton({ candidates }: Props) {
-  // コピー結果の表示は、その候補一覧をコピーしたときだけ出す（候補が変わると自動的に戻る）
-  const [copyState, setCopyState] = useState<{ candidatesKey: string; ok: boolean } | null>(null);
-  const candidatesKey = JSON.stringify(candidates);
-  const copied = copyState && copyState.candidatesKey === candidatesKey ? copyState.ok : null;
+  // コピー結果の表示は、その候補一覧をコピーしたときだけ出す（候補が変わると自動的に戻る）。
+  // candidates は親で useMemo されているため、参照の同一性で変更を検知できる
+  const [copyState, setCopyState] = useState<{ candidates: Candidate[]; ok: boolean } | null>(null);
+  const copied = copyState && copyState.candidates === candidates ? copyState.ok : null;
 
   const handleCopy = async () => {
     try {
       // 非セキュアなコンテキスト等では Clipboard API 自体が無い
       if (!navigator.clipboard) throw new Error('Clipboard API is not supported');
       await navigator.clipboard.writeText(formatCandidatesAsCsv(candidates));
-      setCopyState({ candidatesKey, ok: true });
+      setCopyState({ candidates, ok: true });
     } catch {
-      setCopyState({ candidatesKey, ok: false });
+      setCopyState({ candidates, ok: false });
     }
   };
 
