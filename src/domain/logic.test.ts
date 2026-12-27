@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
+  countInHistory,
   candidatesToText,
   dedupeCandidates,
   formatHistoryAsCsv,
@@ -173,5 +174,17 @@ describe('formatHistoryAsCsv', () => {
 
   it('履歴が空ならヘッダーだけを返す', () => {
     expect(formatHistoryAsCsv([])).toBe('順位,結果');
+  });
+});
+
+describe('countInHistory', () => {
+  it('履歴の中で対象と同名の件数を数える', () => {
+    expect(countInHistory(['A', 'B', 'A'], 'A')).toBe(2);
+    expect(countInHistory(['A', 'B', 'A'], 'B')).toBe(1);
+  });
+
+  it('履歴にない対象や空の履歴では0を返す', () => {
+    expect(countInHistory(['A', 'B'], 'Z')).toBe(0);
+    expect(countInHistory([], 'A')).toBe(0);
   });
 });

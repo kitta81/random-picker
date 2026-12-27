@@ -267,4 +267,26 @@ describe('App', () => {
       await screen.findByRole('button', { name: '抽選履歴をCSVコピーできませんでした' }),
     ).toBeInTheDocument();
   });
+
+  it('抽選結果の履歴内出現回数が表示され、再抽選と履歴クリアで更新される', async () => {
+    const user = userEvent.setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    // 未抽選では表示しない
+    expect(screen.queryByLabelText('履歴内出現回数')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 1回');
+    // 同じ結果が再び出ると増える
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 2回');
+    // 別の結果が出ると、その結果の回数になる
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByLabelText('抽選結果')).toHaveTextContent('B');
+    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 1回');
+    // 履歴をクリアすると0回になる
+    await user.click(screen.getByRole('button', { name: '抽選履歴をクリア' }));
+    expect(screen.getByLabelText('履歴内出現回数')).toHaveTextContent('履歴内出現回数: 0回');
+  });
 });
