@@ -122,3 +122,13 @@ export function formatHistoryAsCsv(history: Candidate[]): string {
   const rows = history.map((entry, index) => [String(index + 1), entry]);
   return [['順位', '結果'], ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
 }
+
+/**
+ * 候補一覧（入力順）をCSV形式のテキストにする。
+ * ヘッダーは「番号,候補」で、番号は入力順に1から振る。重複行もそのまま含む。
+ * 候補が空ならヘッダーだけを返す。
+ */
+export function formatCandidatesAsCsv(candidates: Candidate[]): string {
+  const rows = candidates.map((entry, index) => [String(index + 1), entry]);
+  return [['番号', '候補'], ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+}

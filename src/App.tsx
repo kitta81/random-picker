@@ -11,6 +11,7 @@ import {
   Title,
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
+import { CandidatesCsvCopyButton } from './components/CandidatesCsvCopyButton';
 import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { ResultCard } from './components/ResultCard';
 import {
@@ -91,9 +92,12 @@ export default function App() {
             value={text}
             onChange={(event) => setText(event.currentTarget.value)}
           />
-          <Text c="dimmed" size="sm" aria-label="候補数">
-            候補 {candidates.length} 件
-          </Text>
+          <Group justify="space-between" align="center">
+            <Text c="dimmed" size="sm" aria-label="候補数">
+              候補 {candidates.length} 件
+            </Text>
+            <CandidatesCsvCopyButton candidates={candidates} />
+          </Group>
 
           <Group grow>
             <Button onClick={handlePick} disabled={candidates.length === 0}>

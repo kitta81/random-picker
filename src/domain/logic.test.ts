@@ -4,6 +4,7 @@ import {
   countInHistory,
   candidatesToText,
   dedupeCandidates,
+  formatCandidatesAsCsv,
   formatHistoryAsCsv,
   HISTORY_LIMIT,
   normalizeCandidates,
@@ -186,5 +187,21 @@ describe('countInHistory', () => {
   it('履歴にない対象や空の履歴では0を返す', () => {
     expect(countInHistory(['A', 'B'], 'Z')).toBe(0);
     expect(countInHistory([], 'A')).toBe(0);
+  });
+});
+
+describe('formatCandidatesAsCsv', () => {
+  it('ヘッダー行と候補全件を入力順に番号付きでCSVにする（重複もそのまま）', () => {
+    expect(formatCandidatesAsCsv(['A', 'B', 'A'])).toBe(
+      ['番号,候補', '1,A', '2,B', '3,A'].join('\n'),
+    );
+  });
+
+  it('カンマ・ダブルクォート・改行を含む値はクォートして二重化する', () => {
+    expect(formatCandidatesAsCsv(['a,b"c\nd'])).toBe('番号,候補\n1,"a,b""c\nd"');
+  });
+
+  it('候補が空ならヘッダーだけを返す', () => {
+    expect(formatCandidatesAsCsv([])).toBe('番号,候補');
   });
 });

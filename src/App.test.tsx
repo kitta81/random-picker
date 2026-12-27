@@ -293,4 +293,48 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '抽選履歴をクリア' }));
     expect(screen.getByText('履歴内出現回数: 0回')).toBeInTheDocument();
   });
+
+  it('候補一覧をCSVコピーでき、候補が変わると表示が戻る', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    // 候補0件では無効化
+    expect(screen.getByRole('button', { name: '候補一覧をCSVコピー' })).toBeDisabled();
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B{enter}A');
+    const copyButton = screen.getByRole('button', { name: '候補一覧をCSVコピー' });
+    expect(copyButton).toBeEnabled();
+    expect(copyButton).toHaveAttribute('aria-live', 'polite');
+    await user.click(copyButton);
+    expect(writeText).toHaveBeenCalledWith('番号,候補\n1,A\n2,B\n3,A');
+    expect(
+      await screen.findByRole('button', { name: '候補一覧をCSVコピーしました' }),
+    ).toBeInTheDocument();
+    // 候補が変わると表示が戻る
+    await user.type(screen.getByLabelText('候補'), '{enter}C');
+    expect(screen.getByRole('button', { name: '候補一覧をCSVコピー' })).toBeInTheDocument();
+  });
+
+  it('候補一覧のCSVコピーに失敗したら失敗を表示する', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '候補一覧をCSVコピー' }));
+    expect(
+      await screen.findByRole('button', { name: '候補一覧をCSVコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
+
+  it('クリップボードが使えない環境では候補CSVコピーも失敗を表示する', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '候補一覧をCSVコピー' }));
+    expect(
+      await screen.findByRole('button', { name: '候補一覧をCSVコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
 });
