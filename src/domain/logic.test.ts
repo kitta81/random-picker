@@ -192,7 +192,9 @@ describe('countInHistory', () => {
 
 describe('formatCandidatesAsCsv', () => {
   it('ヘッダー行と候補全件を入力順に番号付きでCSVにする（重複もそのまま）', () => {
-    expect(formatCandidatesAsCsv(['A', 'B', 'A'])).toBe(['番号,候補', '1,A', '2,B', '3,A'].join('\n'));
+    expect(formatCandidatesAsCsv(['A', 'B', 'A'])).toBe(
+      ['番号,候補', '1,A', '2,B', '3,A'].join('\n'),
+    );
   });
 
   it('カンマ・ダブルクォート・改行を含む値はクォートして二重化する', () => {
