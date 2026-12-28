@@ -370,4 +370,15 @@ describe('App', () => {
     await user.type(screen.getByLabelText('候補'), '{enter}ばななな');
     expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 4 件（最長 4 文字）');
   });
+
+  it('抽選履歴の最古日時が表示される', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(
+      screen.getByText(/最古の抽選日時: \d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}/),
+    ).toBeInTheDocument();
+  });
 });

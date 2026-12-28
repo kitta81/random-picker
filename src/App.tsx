@@ -21,24 +21,28 @@ import {
   countInHistory,
   dedupeCandidates,
   filterHistory,
+  formatHistoryDateTime,
   maxCandidateLength,
+  oldestHistoryDate,
   parseCandidates,
   pickRandom,
   pickRandomExcluding,
   shuffleCandidates,
 } from './domain/logic';
 import { loadCandidates, saveCandidates } from './domain/storage';
+import type { HistoryEntry } from './domain/types';
 
 export default function App() {
   const [text, setText] = useState(() => candidatesToText(loadCandidates()));
   const [result, setResult] = useState<string | null>(null);
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyQuery, setHistoryQuery] = useState('');
 
   const candidates = useMemo(() => parseCandidates(text), [text]);
   const deduped = useMemo(() => dedupeCandidates(candidates), [candidates]);
   const hasDuplicates = deduped.length < candidates.length;
   const visibleHistory = filterHistory(history, historyQuery);
+  const oldestDate = oldestHistoryDate(history);
 
   useEffect(() => {
     saveCandidates(candidates);
@@ -151,6 +155,10 @@ export default function App() {
                     </Button>
                   </Group>
                 </Group>
+                <Text c="dimmed" size="sm">
+                  最古の抽選日時:{' '}
+                  {oldestDate === null ? '記録なし' : formatHistoryDateTime(oldestDate)}
+                </Text>
                 <TextInput
                   id="history-search"
                   label="履歴を検索"
@@ -165,7 +173,7 @@ export default function App() {
                 ) : (
                   <List type="ordered" size="sm">
                     {visibleHistory.map((entry, index) => (
-                      <List.Item key={index}>{entry}</List.Item>
+                      <List.Item key={index}>{entry.result}</List.Item>
                     ))}
                   </List>
                 )}
