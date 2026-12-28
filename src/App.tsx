@@ -17,6 +17,7 @@ import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { ResultCard } from './components/ResultCard';
 import {
   addToHistory,
+  averageCandidateLength,
   candidatesToText,
   countInHistory,
   dedupeCandidates,
@@ -107,7 +108,8 @@ export default function App() {
           <Group justify="space-between" align="center">
             <Text c="dimmed" size="sm" aria-label="候補数">
               候補 {candidates.length} 件（最長 {maxCandidateLength(candidates)} 文字・最短{' '}
-              {minCandidateLength(candidates)} 文字）
+              {minCandidateLength(candidates)} 文字・平均{' '}
+              {averageCandidateLength(candidates).toFixed(1)} 文字）
             </Text>
             <CandidatesCsvCopyButton candidates={candidates} />
           </Group>
