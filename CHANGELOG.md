@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.9.0...random-picker-v0.10.0) (2026-12-28)
+
+
+### 新機能
+
+* 候補の平均文字数を表示する ([#41](https://github.com/kitta81/random-picker/issues/41)) ([eee5d80](https://github.com/kitta81/random-picker/commit/eee5d8038a82d0ea2383bdbbf13bfe5ab8ea35af))
+* 抽選履歴の最頻出候補を表示する ([#43](https://github.com/kitta81/random-picker/issues/43)) ([9b43ece](https://github.com/kitta81/random-picker/commit/9b43ecea06d9b6a3e01e2f185eec274cc2b054ba))
+
 ## [0.9.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.8.0...random-picker-v0.9.0) (2026-12-28)
 
 
