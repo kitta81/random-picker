@@ -131,6 +131,18 @@ export function maxCandidateLength(candidates: Candidate[]): number {
 }
 
 /**
+ * 候補の中で最も短いものの文字数を返す。候補が空なら0。
+ * 文字数はコードポイント数で数え、絵文字などのサロゲートペアも1文字とする。
+ */
+export function minCandidateLength(candidates: Candidate[]): number {
+  if (candidates.length === 0) return 0;
+  return candidates.reduce(
+    (min, candidate) => Math.min(min, [...candidate].length),
+    Number.POSITIVE_INFINITY,
+  );
+}
+
+/**
  * 抽選履歴を検索文字列で絞り込む。部分一致で、大文字小文字は区別しない。
  * 空文字（空白のみ含む）では全件を返す。元の配列は変更しない。
  */
