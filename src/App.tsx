@@ -21,6 +21,7 @@ import {
   countInHistory,
   dedupeCandidates,
   filterHistory,
+  maxCandidateLength,
   parseCandidates,
   pickRandom,
   pickRandomExcluding,
@@ -100,7 +101,7 @@ export default function App() {
           />
           <Group justify="space-between" align="center">
             <Text c="dimmed" size="sm" aria-label="候補数">
-              候補 {candidates.length} 件
+              候補 {candidates.length} 件（最長 {maxCandidateLength(candidates)} 文字）
             </Text>
             <CandidatesCsvCopyButton candidates={candidates} />
           </Group>
