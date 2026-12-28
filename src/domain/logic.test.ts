@@ -9,6 +9,7 @@ import {
   formatHistoryAsCsv,
   HISTORY_LIMIT,
   maxCandidateLength,
+  minCandidateLength,
   formatHistoryDateTime,
   normalizeCandidates,
   oldestHistoryDate,
@@ -257,6 +258,20 @@ describe('maxCandidateLength（候補の最長文字数）', () => {
   it('サロゲートペアの文字は1文字として数える', () => {
     expect(maxCandidateLength(['🍎🍊', 'abc'])).toBe(3);
     expect(maxCandidateLength(['🍎🍊🍇'])).toBe(3);
+  });
+});
+
+describe('minCandidateLength（候補の最短文字数）', () => {
+  it('最も短い候補の文字数を返す', () => {
+    expect(minCandidateLength(['A', 'りんご', 'みかん'])).toBe(1);
+    expect(minCandidateLength(['abcd', 'ab'])).toBe(2);
+  });
+  it('候補が空なら0を返す', () => {
+    expect(minCandidateLength([])).toBe(0);
+  });
+  it('サロゲートペアの文字は1文字として数える', () => {
+    expect(minCandidateLength(['🍎🍊', 'abc'])).toBe(2);
+    expect(minCandidateLength(['🍎'])).toBe(1);
   });
 });
 
