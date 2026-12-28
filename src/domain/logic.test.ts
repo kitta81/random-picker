@@ -4,6 +4,7 @@ import {
   countInHistory,
   candidatesToText,
   dedupeCandidates,
+  filterHistory,
   formatCandidatesAsCsv,
   formatHistoryAsCsv,
   HISTORY_LIMIT,
@@ -203,5 +204,26 @@ describe('formatCandidatesAsCsv', () => {
 
   it('候補が空ならヘッダーだけを返す', () => {
     expect(formatCandidatesAsCsv([])).toBe('番号,候補');
+  });
+});
+
+describe('filterHistory（抽選履歴の検索絞り込み）', () => {
+  it('部分一致で絞り込み、大文字小文字を区別しない', () => {
+    expect(filterHistory(['Apple', 'banana', 'APPLE pie'], 'app')).toEqual([
+      'Apple',
+      'APPLE pie',
+    ]);
+  });
+
+  it('空文字・空白のみでは全件を返し、元の配列は変更しない', () => {
+    const history = ['A', 'B'];
+    expect(filterHistory(history, '')).toEqual(['A', 'B']);
+    expect(filterHistory(history, '  ')).toEqual(['A', 'B']);
+    expect(history).toEqual(['A', 'B']);
+  });
+
+  it('検索文字列の前後空白は無視し、一致なしでは空配列を返す', () => {
+    expect(filterHistory(['りんご', 'みかん'], ' りん ')).toEqual(['りんご']);
+    expect(filterHistory(['りんご'], 'ばなな')).toEqual([]);
   });
 });
