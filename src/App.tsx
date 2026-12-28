@@ -25,6 +25,7 @@ import {
   formatHistoryDateTime,
   maxCandidateLength,
   minCandidateLength,
+  mostFrequentInHistory,
   oldestHistoryDate,
   parseCandidates,
   pickRandom,
@@ -48,6 +49,7 @@ export default function App() {
   const averageLength = useMemo(() => averageCandidateLength(candidates), [candidates]);
   const visibleHistory = filterHistory(history, historyQuery);
   const oldestDate = oldestHistoryDate(history);
+  const mostFrequent = useMemo(() => mostFrequentInHistory(history), [history]);
 
   useEffect(() => {
     saveCandidates(candidates);
@@ -161,6 +163,11 @@ export default function App() {
                     </Button>
                   </Group>
                 </Group>
+                {mostFrequent !== null && (
+                  <Text c="dimmed" size="sm">
+                    最頻出候補: {mostFrequent.result}（{mostFrequent.count}回）
+                  </Text>
+                )}
                 <Text c="dimmed" size="sm">
                   最古の抽選日時:{' '}
                   {oldestDate === null ? '記録なし' : formatHistoryDateTime(oldestDate)}

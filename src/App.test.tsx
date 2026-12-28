@@ -371,6 +371,23 @@ describe('App', () => {
     expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 4 件（最長 4 文字・最短 1 文字・平均 2.8 文字）');
   });
 
+  it('抽選履歴の最頻出候補が表示され、検索絞り込みの影響を受けない', async () => {
+    const user = userEvent.setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}B');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByText('最頻出候補: A（1回）')).toBeInTheDocument();
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    // AとBが同数1回ずつ。最も新しく出たBを優先する
+    expect(screen.getByText('最頻出候補: B（1回）')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getByText('最頻出候補: B（2回）')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('履歴を検索'), 'A');
+    expect(screen.getByText('最頻出候補: B（2回）')).toBeInTheDocument();
+  });
+
   it('抽選履歴の最古日時が表示される', async () => {
     const user = userEvent.setup();
     vi.spyOn(Math, 'random').mockReturnValue(0);

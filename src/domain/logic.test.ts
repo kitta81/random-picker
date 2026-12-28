@@ -11,6 +11,7 @@ import {
   averageCandidateLength,
   maxCandidateLength,
   minCandidateLength,
+  mostFrequentInHistory,
   formatHistoryDateTime,
   normalizeCandidates,
   oldestHistoryDate,
@@ -315,5 +316,25 @@ describe('averageCandidateLength（候補の平均文字数）', () => {
   });
   it('サロゲートペアの文字は1文字として数える', () => {
     expect(averageCandidateLength(['🍎🍊', 'abc'])).toBe(2.5);
+  });
+});
+
+describe('mostFrequentInHistory（抽選履歴の最頻出候補）', () => {
+  it('最も多く出た候補と回数を返す', () => {
+    const history = [entry('A'), entry('B'), entry('A'), entry('C'), entry('A')];
+    expect(mostFrequentInHistory(history)).toEqual({ result: 'A', count: 3 });
+  });
+  it('同数の場合は履歴の中で最も新しく出た候補を優先する', () => {
+    // 履歴は新しい順。BがAより新しいのでBを返す
+    const history = [entry('B'), entry('A'), entry('A'), entry('B')];
+    expect(mostFrequentInHistory(history)).toEqual({ result: 'B', count: 2 });
+  });
+  it('履歴が空なら null を返す', () => {
+    expect(mostFrequentInHistory([])).toBeNull();
+  });
+  it('元の配列を変更しない', () => {
+    const history = [entry('A'), entry('B')];
+    mostFrequentInHistory(history);
+    expect(history).toEqual([entry('A'), entry('B')]);
   });
 });

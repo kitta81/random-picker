@@ -123,6 +123,24 @@ export function countInHistory(history: HistoryEntry[], target: Candidate): numb
 }
 
 /**
+ * 抽選履歴の中で最も多く出た候補とその回数を返す。履歴が空なら null。
+ * 同数の場合は、履歴（新しい順）の中で最も新しく出た候補を優先する。
+ * 元の配列は変更しない。
+ */
+export function mostFrequentInHistory(
+  history: HistoryEntry[],
+): { result: Candidate; count: number } | null {
+  if (history.length === 0) return null;
+  const counts = new Map<Candidate, number>();
+  for (const entry of history) {
+    counts.set(entry.result, (counts.get(entry.result) ?? 0) + 1);
+  }
+  const maxCount = Math.max(...counts.values());
+  const newest = history.find((entry) => counts.get(entry.result) === maxCount);
+  return newest ? { result: newest.result, count: maxCount } : null;
+}
+
+/**
  * 候補の中で最も長いものの文字数を返す。候補が空なら0。
  * 文字数はコードポイント数で数え、絵文字などのサロゲートペアも1文字とする。
  */
