@@ -181,11 +181,13 @@ describe('shuffleCandidates', () => {
 
 describe('formatHistoryAsCsv', () => {
   it('ヘッダー行と履歴全件を新しい順に順位付きでCSVにする', () => {
-    expect(formatHistoryAsCsv([entry('B'), entry('A')])).toBe(['順位,結果', '1,B', '2,A'].join('\n'));
+    expect(formatHistoryAsCsv([entry('B'), entry('A')])).toBe(
+      ['順位,結果', '1,B', '2,A'].join('\n'),
+    );
   });
 
   it('カンマ・ダブルクォート・改行を含む値はクォートして二重化する', () => {
-    expect(formatHistoryAsCsv(['a,b"c\nd'])).toBe('順位,結果\n1,"a,b""c\nd"');
+    expect(formatHistoryAsCsv([entry('a,b"c\nd')])).toBe('順位,結果\n1,"a,b""c\nd"');
   });
 
   it('履歴が空ならヘッダーだけを返す', () => {
@@ -223,7 +225,10 @@ describe('formatCandidatesAsCsv', () => {
 
 describe('filterHistory（抽選履歴の検索絞り込み）', () => {
   it('部分一致で絞り込み、大文字小文字を区別しない', () => {
-    expect(filterHistory(['Apple', 'banana', 'APPLE pie'], 'app')).toEqual(['Apple', 'APPLE pie']);
+    expect(filterHistory([entry('Apple'), entry('banana'), entry('APPLE pie')], 'app')).toEqual([
+      entry('Apple'),
+      entry('APPLE pie'),
+    ]);
   });
 
   it('空文字・空白のみでは全件を返し、元の配列は変更しない', () => {

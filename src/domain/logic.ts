@@ -1,4 +1,4 @@
-import type { Candidate } from './types';
+import type { Candidate, HistoryEntry } from './types';
 
 /**
  * 入力テキストを候補一覧に変換する。
@@ -70,20 +70,56 @@ export function pickRandomExcluding(
 export const HISTORY_LIMIT = 10;
 
 /**
- * 抽選結果を履歴の先頭に追加し、直近 HISTORY_LIMIT 件までに切り詰める。
+ * 抽選結果を日時付きで履歴の先頭に追加し、直近 HISTORY_LIMIT 件までに切り詰める。
+ * drawnAt を省略した場合は現在日時を記録する。null を渡すと日時なしになる。
  * 元の配列は変更しない。履歴は保存しない（画面表示のみ）。
  */
-export function addToHistory(history: Candidate[], result: Candidate | null): Candidate[] {
+export function addToHistory(
+  history: HistoryEntry[],
+  result: Candidate | null,
+  drawnAt: string | null = new Date().toISOString(),
+): HistoryEntry[] {
   if (result === null) return history;
-  return [result, ...history].slice(0, HISTORY_LIMIT);
+  return [{ result, drawnAt }, ...history].slice(0, HISTORY_LIMIT);
+}
+
+/**
+ * 履歴の中で最も古い抽選日時（ISO文字列）を返す。
+ * 日時なし（null）・不正な日時の既存履歴は計算から除外し、
+ * 日時を持つ履歴がなければ null を返す。
+ */
+export function oldestHistoryDate(history: HistoryEntry[]): string | null {
+  let oldest: string | null = null;
+  let oldestTime = Number.POSITIVE_INFINITY;
+  for (const entry of history) {
+    if (entry.drawnAt === null) continue;
+    const time = Date.parse(entry.drawnAt);
+    if (Number.isNaN(time) || time >= oldestTime) continue;
+    oldest = entry.drawnAt;
+    oldestTime = time;
+  }
+  return oldest;
+}
+
+/** 抽選日時（ISO文字列）を「YYYY/MM/DD HH:mm:ss」形式で表示する。 */
+export function formatHistoryDateTime(iso: string): string {
+  return new Intl.DateTimeFormat('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
 }
 
 /**
  * 抽選履歴の中で、対象と同名の結果が何件あるかを数える。
  * 履歴に含まれなければ0を返す。元の配列は変更しない。
  */
-export function countInHistory(history: Candidate[], target: Candidate): number {
-  return history.filter((entry) => entry === target).length;
+export function countInHistory(history: HistoryEntry[], target: Candidate): number {
+  return history.filter((entry) => entry.result === target).length;
 }
 
 /**
@@ -98,10 +134,10 @@ export function maxCandidateLength(candidates: Candidate[]): number {
  * 抽選履歴を検索文字列で絞り込む。部分一致で、大文字小文字は区別しない。
  * 空文字（空白のみ含む）では全件を返す。元の配列は変更しない。
  */
-export function filterHistory(history: Candidate[], query: string): Candidate[] {
+export function filterHistory(history: HistoryEntry[], query: string): HistoryEntry[] {
   const normalized = query.trim().toLowerCase();
   if (normalized === '') return [...history];
-  return history.filter((entry) => entry.toLowerCase().includes(normalized));
+  return history.filter((entry) => entry.result.toLowerCase().includes(normalized));
 }
 
 /**
@@ -136,8 +172,8 @@ function escapeCsvCell(value: string): string {
  * ヘッダーは「順位,結果」で、順位は新しい順に1から振る。
  * 履歴が空ならヘッダーだけを返す。
  */
-export function formatHistoryAsCsv(history: Candidate[]): string {
-  const rows = history.map((entry, index) => [String(index + 1), entry]);
+export function formatHistoryAsCsv(history: HistoryEntry[]): string {
+  const rows = history.map((entry, index) => [String(index + 1), entry.result]);
   return [['順位', '結果'], ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
 }
 

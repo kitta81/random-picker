@@ -1,10 +1,10 @@
 import { Button } from '@mantine/core';
 import { useState } from 'react';
 import { formatHistoryAsCsv } from '../domain/logic';
-import type { Candidate } from '../domain/types';
+import type { HistoryEntry } from '../domain/types';
 
 interface Props {
-  history: Candidate[];
+  history: HistoryEntry[];
 }
 
 /** 抽選履歴（新しい順）をCSV形式でコピーするボタン。 */
@@ -33,7 +33,13 @@ export function HistoryCsvCopyButton({ history }: Props) {
         : '抽選履歴をCSVコピーできませんでした';
 
   return (
-    <Button variant="light" size="sm" onClick={handleCopy} aria-live="polite" aria-label={ariaLabel}>
+    <Button
+      variant="light"
+      size="sm"
+      onClick={handleCopy}
+      aria-live="polite"
+      aria-label={ariaLabel}
+    >
       {copied === null
         ? '履歴をCSVコピー'
         : copied

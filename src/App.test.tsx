@@ -377,6 +377,8 @@ describe('App', () => {
     render(<App />);
     await user.type(screen.getByLabelText('候補'), 'A{enter}B');
     await user.click(screen.getByRole('button', { name: '抽選する' }));
-    expect(screen.getByText(/最古の抽選日時: \d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/最古の抽選日時: \d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}/),
+    ).toBeInTheDocument();
   });
 });
