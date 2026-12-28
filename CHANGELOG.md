@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.7.0...random-picker-v0.8.0) (2026-12-28)
+
+
+### 新機能
+
+* 候補の最長文字数を表示する ([#32](https://github.com/kitta81/random-picker/issues/32)) ([d58a1f1](https://github.com/kitta81/random-picker/commit/d58a1f13269919c970909c0ed6ece37f92b90bf9))
+* 抽選履歴の最古日時を表示する ([#33](https://github.com/kitta81/random-picker/issues/33)) ([643f9e7](https://github.com/kitta81/random-picker/commit/643f9e7c7a71b8a64c45018c75132b7f34be6428))
+* 抽選履歴の検索絞り込みを追加する ([#30](https://github.com/kitta81/random-picker/issues/30)) ([6ed4ee4](https://github.com/kitta81/random-picker/commit/6ed4ee44bb412b1286e83aaa24be81fa487bb1af))
+
 ## [0.7.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.6.0...random-picker-v0.7.0) (2026-12-27)
 
 
