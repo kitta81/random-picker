@@ -8,6 +8,7 @@ import {
   formatCandidatesAsCsv,
   formatHistoryAsCsv,
   HISTORY_LIMIT,
+  maxCandidateLength,
   normalizeCandidates,
   parseCandidates,
   pickRandom,
@@ -222,5 +223,21 @@ describe('filterHistory（抽選履歴の検索絞り込み）', () => {
   it('検索文字列の前後空白は無視し、一致なしでは空配列を返す', () => {
     expect(filterHistory(['りんご', 'みかん'], ' りん ')).toEqual(['りんご']);
     expect(filterHistory(['りんご'], 'ばなな')).toEqual([]);
+  });
+});
+
+describe('maxCandidateLength（候補の最長文字数）', () => {
+  it('最も長い候補の文字数を返す', () => {
+    expect(maxCandidateLength(['A', 'りんご', 'みかん'])).toBe(3);
+    expect(maxCandidateLength(['abcd', 'ab'])).toBe(4);
+  });
+
+  it('候補が空なら0を返す', () => {
+    expect(maxCandidateLength([])).toBe(0);
+  });
+
+  it('サロゲートペアの文字は1文字として数える', () => {
+    expect(maxCandidateLength(['🍎🍊', 'abc'])).toBe(3);
+    expect(maxCandidateLength(['🍎🍊🍇'])).toBe(3);
   });
 });
