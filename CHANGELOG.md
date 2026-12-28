@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.8.0...random-picker-v0.9.0) (2026-12-28)
+
+
+### 新機能
+
+* 候補の最短文字数を表示する ([#37](https://github.com/kitta81/random-picker/issues/37)) ([0d1984e](https://github.com/kitta81/random-picker/commit/0d1984ec11d4517f7b6abff0ef4038ecaa066b5b))
+
 ## [0.8.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.7.0...random-picker-v0.8.0) (2026-12-28)
 
 
