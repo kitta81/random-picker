@@ -8,6 +8,7 @@ import {
   formatCandidatesAsCsv,
   formatHistoryAsCsv,
   HISTORY_LIMIT,
+  averageCandidateLength,
   maxCandidateLength,
   minCandidateLength,
   formatHistoryDateTime,
@@ -300,5 +301,19 @@ describe('formatHistoryDateTime', () => {
   it('日時を年月日時分秒で表示する', () => {
     const iso = new Date(2026, 11, 28, 9, 5, 3).toISOString();
     expect(formatHistoryDateTime(iso)).toBe('2026/12/28 09:05:03');
+  });
+});
+
+describe('averageCandidateLength（候補の平均文字数）', () => {
+  it('文字数の平均を小数第1位に四捨五入して返す', () => {
+    expect(averageCandidateLength(['A', 'りんご', 'みかん'])).toBe(2.3);
+    expect(averageCandidateLength(['abcd', 'ab'])).toBe(3);
+    expect(averageCandidateLength(['a', 'bb'])).toBe(1.5);
+  });
+  it('候補が空なら0を返す', () => {
+    expect(averageCandidateLength([])).toBe(0);
+  });
+  it('サロゲートペアの文字は1文字として数える', () => {
+    expect(averageCandidateLength(['🍎🍊', 'abc'])).toBe(2.5);
   });
 });

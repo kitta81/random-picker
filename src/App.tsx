@@ -17,6 +17,7 @@ import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { ResultCard } from './components/ResultCard';
 import {
   addToHistory,
+  averageCandidateLength,
   candidatesToText,
   countInHistory,
   dedupeCandidates,
@@ -42,6 +43,9 @@ export default function App() {
   const candidates = useMemo(() => parseCandidates(text), [text]);
   const deduped = useMemo(() => dedupeCandidates(candidates), [candidates]);
   const hasDuplicates = deduped.length < candidates.length;
+  const maxLength = useMemo(() => maxCandidateLength(candidates), [candidates]);
+  const minLength = useMemo(() => minCandidateLength(candidates), [candidates]);
+  const averageLength = useMemo(() => averageCandidateLength(candidates), [candidates]);
   const visibleHistory = filterHistory(history, historyQuery);
   const oldestDate = oldestHistoryDate(history);
 
@@ -106,8 +110,8 @@ export default function App() {
           />
           <Group justify="space-between" align="center">
             <Text c="dimmed" size="sm" aria-label="候補数">
-              候補 {candidates.length} 件（最長 {maxCandidateLength(candidates)} 文字・最短{' '}
-              {minCandidateLength(candidates)} 文字）
+              候補 {candidates.length} 件（最長 {maxLength} 文字・最短 {minLength} 文字・平均{' '}
+              {averageLength.toFixed(1)} 文字）
             </Text>
             <CandidatesCsvCopyButton candidates={candidates} />
           </Group>

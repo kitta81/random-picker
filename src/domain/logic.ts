@@ -143,6 +143,16 @@ export function minCandidateLength(candidates: Candidate[]): number {
 }
 
 /**
+ * 候補の文字数の平均を小数第1位に四捨五入して返す。候補が空なら0。
+ * 文字数はコードポイント数で数え、絵文字などのサロゲートペアも1文字とする。
+ */
+export function averageCandidateLength(candidates: Candidate[]): number {
+  if (candidates.length === 0) return 0;
+  const total = candidates.reduce((sum, candidate) => sum + [...candidate].length, 0);
+  return Math.round((total / candidates.length) * 10) / 10;
+}
+
+/**
  * 抽選履歴を検索文字列で絞り込む。部分一致で、大文字小文字は区別しない。
  * 空文字（空白のみ含む）では全件を返す。元の配列は変更しない。
  */
