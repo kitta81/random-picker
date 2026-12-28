@@ -10,7 +10,7 @@ test('タイトルと初期表示が表示される', async ({ page }) => {
 test('候補を入力して抽選でき、候補は再読み込みしても残る', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('候補', { exact: true }).fill('りんご\nみかん\nばなな');
-  await expect(page.getByLabel('候補数', { exact: true })).toHaveText('候補 3 件（最長 3 文字・最短 1 文字）');
+  await expect(page.getByLabel('候補数', { exact: true })).toHaveText('候補 3 件（最長 3 文字・最短 3 文字）');
   await page.getByRole('button', { name: '抽選する' }).click();
   await expect(page.getByLabel('抽選結果')).toContainText(/りんご|みかん|ばなな/);
 
