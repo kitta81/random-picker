@@ -49,7 +49,7 @@ export default function App() {
   const averageLength = useMemo(() => averageCandidateLength(candidates), [candidates]);
   const visibleHistory = filterHistory(history, historyQuery);
   const oldestDate = oldestHistoryDate(history);
-  const mostFrequent = mostFrequentInHistory(history);
+  const mostFrequent = useMemo(() => mostFrequentInHistory(history), [history]);
 
   useEffect(() => {
     saveCandidates(candidates);
