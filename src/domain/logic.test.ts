@@ -209,10 +209,7 @@ describe('formatCandidatesAsCsv', () => {
 
 describe('filterHistory（抽選履歴の検索絞り込み）', () => {
   it('部分一致で絞り込み、大文字小文字を区別しない', () => {
-    expect(filterHistory(['Apple', 'banana', 'APPLE pie'], 'app')).toEqual([
-      'Apple',
-      'APPLE pie',
-    ]);
+    expect(filterHistory(['Apple', 'banana', 'APPLE pie'], 'app')).toEqual(['Apple', 'APPLE pie']);
   });
 
   it('空文字・空白のみでは全件を返し、元の配列は変更しない', () => {
