@@ -87,6 +87,16 @@ export function countInHistory(history: Candidate[], target: Candidate): number 
 }
 
 /**
+ * 抽選履歴を検索文字列で絞り込む。部分一致で、大文字小文字は区別しない。
+ * 空文字（空白のみ含む）では全件を返す。元の配列は変更しない。
+ */
+export function filterHistory(history: Candidate[], query: string): Candidate[] {
+  const normalized = query.trim().toLowerCase();
+  if (normalized === '') return [...history];
+  return history.filter((entry) => entry.toLowerCase().includes(normalized));
+}
+
+/**
  * 候補の並び順をランダムに入れ替えた新しい配列を返す（Fisher-Yates）。
  * 重複行も含め候補の集合は変えず、元の配列も変更しない。
  * random はテスト用に差し替え可能で、0以上1未満を返す想定。

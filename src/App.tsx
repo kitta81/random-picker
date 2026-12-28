@@ -8,6 +8,7 @@ import {
   Stack,
   Text,
   Textarea,
+  TextInput,
   Title,
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
@@ -19,6 +20,7 @@ import {
   candidatesToText,
   countInHistory,
   dedupeCandidates,
+  filterHistory,
   parseCandidates,
   pickRandom,
   pickRandomExcluding,
@@ -30,10 +32,12 @@ export default function App() {
   const [text, setText] = useState(() => candidatesToText(loadCandidates()));
   const [result, setResult] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
+  const [historyQuery, setHistoryQuery] = useState('');
 
   const candidates = useMemo(() => parseCandidates(text), [text]);
   const deduped = useMemo(() => dedupeCandidates(candidates), [candidates]);
   const hasDuplicates = deduped.length < candidates.length;
+  const visibleHistory = filterHistory(history, historyQuery);
 
   useEffect(() => {
     saveCandidates(candidates);
@@ -64,12 +68,14 @@ export default function App() {
 
   function handleClearHistory() {
     setHistory([]);
+    setHistoryQuery('');
   }
 
   function handleClear() {
     setText('');
     setResult(null);
     setHistory([]);
+    setHistoryQuery('');
   }
 
   return (
@@ -144,11 +150,24 @@ export default function App() {
                     </Button>
                   </Group>
                 </Group>
-                <List type="ordered" size="sm">
-                  {history.map((entry, index) => (
-                    <List.Item key={index}>{entry}</List.Item>
-                  ))}
-                </List>
+                <TextInput
+                  id="history-search"
+                  label="履歴を検索"
+                  placeholder="結果で絞り込み"
+                  value={historyQuery}
+                  onChange={(event) => setHistoryQuery(event.currentTarget.value)}
+                />
+                {visibleHistory.length === 0 ? (
+                  <Text c="dimmed" size="sm">
+                    検索に一致する履歴はありません
+                  </Text>
+                ) : (
+                  <List type="ordered" size="sm">
+                    {visibleHistory.map((entry, index) => (
+                      <List.Item key={index}>{entry}</List.Item>
+                    ))}
+                  </List>
+                )}
               </Stack>
             </Card>
           )}

@@ -337,4 +337,27 @@ describe('App', () => {
       await screen.findByRole('button', { name: '候補一覧をCSVコピーできませんでした' }),
     ).toBeInTheDocument();
   });
+
+  it('抽選履歴を検索文字列で絞り込め、CSVコピーは全件を対象にする', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'Apple{enter}banana');
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    random.mockReturnValue(0.99);
+    await user.click(screen.getByRole('button', { name: '抽選する' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    await user.type(screen.getByLabelText('履歴を検索'), 'app');
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('Apple');
+    // 絞り込み中でもCSVコピーは履歴全件
+    await user.click(screen.getByRole('button', { name: '抽選履歴をCSVコピー' }));
+    expect(writeText).toHaveBeenCalledWith('順位,結果\n1,banana\n2,Apple');
+    await user.clear(screen.getByLabelText('履歴を検索'));
+    await user.type(screen.getByLabelText('履歴を検索'), 'zzz');
+    expect(screen.getByText('検索に一致する履歴はありません')).toBeInTheDocument();
+  });
 });
