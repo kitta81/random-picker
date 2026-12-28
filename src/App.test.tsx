@@ -360,4 +360,14 @@ describe('App', () => {
     await user.type(screen.getByLabelText('履歴を検索'), 'zzz');
     expect(screen.getByText('検索に一致する履歴はありません')).toBeInTheDocument();
   });
+
+  it('候補の最長文字数が候補件数の横に表示される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件（最長 0 文字）');
+    await user.type(screen.getByLabelText('候補'), 'A{enter}りんご{enter}みかん');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 3 件（最長 3 文字）');
+    await user.type(screen.getByLabelText('候補'), '{enter}ばななな');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 4 件（最長 4 文字）');
+  });
 });
