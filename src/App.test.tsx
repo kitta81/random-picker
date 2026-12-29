@@ -364,11 +364,26 @@ describe('App', () => {
   it('候補の最長・最短・平均文字数が候補件数の横に表示される', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 0 件（最長 0 文字・最短 0 文字・平均 0.0 文字）');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent(
+      '候補 0 件（重複 0 件・最長 0 文字・最短 0 文字・平均 0.0 文字）',
+    );
     await user.type(screen.getByLabelText('候補'), 'A{enter}りんご{enter}みかん');
-    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 3 件（最長 3 文字・最短 1 文字・平均 2.3 文字）');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent(
+      '候補 3 件（重複 0 件・最長 3 文字・最短 1 文字・平均 2.3 文字）',
+    );
     await user.type(screen.getByLabelText('候補'), '{enter}ばななな');
-    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 4 件（最長 4 文字・最短 1 文字・平均 2.8 文字）');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent(
+      '候補 4 件（重複 0 件・最長 4 文字・最短 1 文字・平均 2.8 文字）',
+    );
+  });
+
+  it('候補の重複件数が候補件数の横に表示され、入力に追従する', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('候補'), 'A{enter}A{enter}B{enter}A');
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 4 件（重複 2 件・');
+    await user.click(screen.getByRole('button', { name: '重複を除去' }));
+    expect(screen.getByLabelText('候補数')).toHaveTextContent('候補 2 件（重複 0 件・');
   });
 
   it('抽選履歴の最頻出候補が表示され、検索絞り込みの影響を受けない', async () => {

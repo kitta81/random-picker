@@ -17,6 +17,14 @@ export function dedupeCandidates(candidates: Candidate[]): Candidate[] {
   return [...new Set(candidates)];
 }
 
+/**
+ * 候補の重複件数を返す。候補総数から重複除去後の件数を引いた値で、
+ * 「重複を除去」で減る件数と一致する。重複がなければ0。
+ */
+export function countDuplicateCandidates(candidates: Candidate[]): number {
+  return candidates.length - new Set(candidates).size;
+}
+
 /** 候補一覧を入力欄のテキストに戻す（1行1候補）。 */
 export function candidatesToText(candidates: Candidate[]): string {
   return candidates.join('\n');
