@@ -22,7 +22,7 @@ export function dedupeCandidates(candidates: Candidate[]): Candidate[] {
  * 「重複を除去」で減る件数と一致する。重複がなければ0。
  */
 export function countDuplicateCandidates(candidates: Candidate[]): number {
-  return candidates.length - dedupeCandidates(candidates).length;
+  return candidates.length - new Set(candidates).size;
 }
 
 /** 候補一覧を入力欄のテキストに戻す（1行1候補）。 */

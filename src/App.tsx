@@ -19,7 +19,6 @@ import {
   addToHistory,
   averageCandidateLength,
   candidatesToText,
-  countDuplicateCandidates,
   countInHistory,
   dedupeCandidates,
   filterHistory,
@@ -44,7 +43,7 @@ export default function App() {
 
   const candidates = useMemo(() => parseCandidates(text), [text]);
   const deduped = useMemo(() => dedupeCandidates(candidates), [candidates]);
-  const duplicateCount = useMemo(() => countDuplicateCandidates(candidates), [candidates]);
+  const duplicateCount = candidates.length - deduped.length;
   const hasDuplicates = duplicateCount > 0;
   const maxLength = useMemo(() => maxCandidateLength(candidates), [candidates]);
   const minLength = useMemo(() => minCandidateLength(candidates), [candidates]);
