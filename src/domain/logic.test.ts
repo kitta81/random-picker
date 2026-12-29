@@ -3,6 +3,7 @@ import {
   addToHistory,
   countInHistory,
   candidatesToText,
+  countDuplicateCandidates,
   dedupeCandidates,
   filterHistory,
   formatCandidatesAsCsv,
@@ -135,6 +136,19 @@ describe('dedupeCandidates', () => {
     const candidates = ['A', 'A'];
     dedupeCandidates(candidates);
     expect(candidates).toEqual(['A', 'A']);
+  });
+});
+
+describe('countDuplicateCandidates（候補の重複件数）', () => {
+  it('重複除去で減る件数を返す', () => {
+    expect(countDuplicateCandidates(['A', 'A', 'B'])).toBe(1);
+    expect(countDuplicateCandidates(['A', 'A', 'A'])).toBe(2);
+    expect(countDuplicateCandidates(['A', 'B', 'A', 'C', 'B'])).toBe(2);
+  });
+
+  it('重複がなければ0、候補が空でも0を返す', () => {
+    expect(countDuplicateCandidates(['A', 'B'])).toBe(0);
+    expect(countDuplicateCandidates([])).toBe(0);
   });
 });
 
