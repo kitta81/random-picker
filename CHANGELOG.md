@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.10.0...random-picker-v0.11.0) (2026-12-29)
+
+
+### 新機能
+
+* 候補の重複件数を表示する ([#45](https://github.com/kitta81/random-picker/issues/45)) ([ff6f95d](https://github.com/kitta81/random-picker/commit/ff6f95d19c606231de4c7f231dbe06dc07dc21ad))
+
 ## [0.10.0](https://github.com/kitta81/random-picker/compare/random-picker-v0.9.0...random-picker-v0.10.0) (2026-12-28)
 
 
